@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.onetap.mcserver'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.onetap.mcserver'
+        minSdk 26
+        // targetSdk 28: Android 10+ でアプリ内に展開した Java (bin/java) を実行するために必要
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // 内蔵ランチャー(libjavalauncher.so)を実行できるよう、ネイティブライブラリを展開してインストールする
+    packaging { jniLibs { useLegacyPackaging true } }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        disable 'ExpiredTargetSdkVersion'
+    }
+}
+
+dependencies {
+    implementation 'org.tukaani:xz:1.10'
+}
