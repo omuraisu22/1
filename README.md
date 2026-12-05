@@ -30,3 +30,10 @@ Android スマホ単体で Minecraft Java版サーバーを立てるアプリ。
 NDK=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin
 $NDK/aarch64-linux-android26-clang -O2 -fPIE -pie -o app/src/main/jniLibs/arm64-v8a/libjavalauncher.so native/launcher.c -ldl
 ```
+
+## リリース
+`v` で始まるタグを push すると GitHub Actions が APK をビルドして Releases に公開します。
+```
+git tag v0.7 && git push origin v0.7
+```
+署名は `app/signing/onetap-debug.keystore`（テスト用の鍵）で固定しているので、どのバージョンからでも上書きインストールできます。

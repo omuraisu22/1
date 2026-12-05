@@ -8,8 +8,19 @@ android {
         minSdk 26
         // targetSdk 28: Android 10+ でアプリ内に展開した Java (bin/java) を実行するために必要
         targetSdk 28
-        versionCode 1
-        versionName '1.0'
+        // CI ではタグ (例: v0.7) から設定される
+        versionCode((project.findProperty('appVersionCode') ?: '1') as int)
+        versionName(project.findProperty('appVersionName') ?: '1.0')
+    }
+    signingConfigs {
+        // どの環境でビルドしても同じ鍵で署名し、上書きインストールできるようにする
+        // (テスト用の公開鍵です。Playストア配布には使わないこと)
+        debug {
+            storeFile file('signing/onetap-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

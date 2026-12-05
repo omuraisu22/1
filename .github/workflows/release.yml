@@ -1,0 +1,56 @@
+name: Release APK
+
+# v で始まるタグ (例: v0.7) を push すると APK をビルドして Releases に公開する
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Version from tag
+        id: ver
+        run: |
+          NAME="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = "tag" ] || NAME="0.0-dev"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon \
+            -PappVersionName=${{ steps.ver.outputs.name }} \
+            -PappVersionCode=${{ steps.ver.outputs.code }}
+          cp app/build/outputs/apk/debug/app-debug.apk MCOneTap-${{ steps.ver.outputs.name }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MCOneTap-apk
+          path: MCOneTap-*.apk
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MCOneTap-*.apk
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            Android でマイクラ (Java版) サーバーをワンタップで起動するアプリ。
+            APK をダウンロードしてインストールしてください（「提供元不明のアプリ」の許可が必要）。
+            前のバージョンからそのまま上書きインストールできます。
